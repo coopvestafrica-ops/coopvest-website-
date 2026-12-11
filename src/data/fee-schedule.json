@@ -1,6 +1,6 @@
 {
-  "schedule_hash": "756b10f88f30b4fc",
-  "version": "2026-11-08",
+  "schedule_hash": "d2709aa65f1dadf9",
+  "version": "2026-11-22",
   "currency": "NGN",
   "charges": [
     {
@@ -35,7 +35,7 @@
           "amount": 500
         }
       ],
-      "note": "Recovered from your contribution, or from salary where an employer deducts contributions."
+      "note": "Deducted from salary where your employer withholds contributions. If you contribute by direct deposit, it appears in your obligations each month and is payable in the app."
     },
     {
       "id": "late_repayment_fine",
