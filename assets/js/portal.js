@@ -39,7 +39,10 @@
     name: $('[data-portal-name]'),
     pwToggle: $('[data-portal-pw-toggle]'),
     logout: $('[data-portal-logout]'),
-    download: $('[data-portal-download]')
+    download: $('[data-portal-download]'),
+    statementFrom: $('[data-portal-statement-from]'),
+    statementTo: $('[data-portal-statement-to]'),
+    statementType: $('[data-portal-statement-type]')
   };
 
   if (!els.auth || !els.app) return;
@@ -303,9 +306,44 @@
 
   // ── statement download ────────────────────────────────────────────────────
 
-  function csvCell(value) {
-    var s = value === undefined || value === null ? '' : String(value);
-    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  /**
+   * Fetches the statement PDF.
+   *
+   * `call()` always parses the reply as JSON, so a binary download needs its own
+   * request. The refresh-and-retry behaviour is the same, because an access
+   * token that aged out between page load and clicking download is the common
+   * failure here.
+   */
+  function fetchStatement(params, retried) {
+    var token = getToken();
+    if (!token) return Promise.reject({ code: 'NO_TOKEN', error: 'Please sign in again.' });
+
+    var url = API + '?op=statementPdf';
+    Object.keys(params).forEach(function (k) {
+      if (params[k]) url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+    });
+
+    return fetch(url, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      credentials: 'same-origin'
+    }).then(function (res) {
+      if (res.status === 401 && !retried) {
+        return refreshSession().then(function (ok) {
+          if (!ok) {
+            clearSession();
+            throw { code: 'NO_TOKEN', error: 'Your session has ended. Please sign in again.' };
+          }
+          return fetchStatement(params, true);
+        });
+      }
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (payload) {
+          throw { code: payload.code || null, error: payload.error || 'Could not prepare your statement.' };
+        });
+      }
+      return res.blob();
+    });
   }
 
   function downloadStatement() {
@@ -313,30 +351,19 @@
     els.download.disabled = true;
     els.download.textContent = 'Preparing…';
 
-    call('statement')
-      .then(function (payload) {
-        var rows = (payload && payload.transactions) || [];
-        if (!rows.length) {
-          setStatus(els.appStatus, 'error', 'There are no transactions to put in a statement yet.');
-          return;
-        }
-        var header = ['Date', 'Description', 'Type', 'Amount', 'Reference'];
-        var lines = [header.join(',')];
-        rows.forEach(function (tx) {
-          lines.push([
-            shortDate(tx.created_at || tx.date),
-            csvCell(tx.description || tx.narration || ''),
-            csvCell(tx.type || tx.category || ''),
-            csvCell(tx.amount),
-            csvCell(tx.reference || '')
-          ].join(','));
-        });
+    var params = {
+      from: els.statementFrom.value,
+      to: els.statementTo.value,
+      type: els.statementType.value
+    };
 
-        var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    fetchStatement(params, false)
+      .then(function (blob) {
+        if (!blob || blob.size === 0) throw { error: 'Your statement came back empty.' };
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'coopvest-statement-' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.download = 'coopvest-statement-' + new Date().toISOString().slice(0, 10) + '.pdf';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -348,7 +375,7 @@
       })
       .then(function () {
         els.download.disabled = false;
-        els.download.textContent = 'Download statement (CSV)';
+        els.download.textContent = 'Download statement (PDF)';
       });
   }
 
@@ -471,6 +498,21 @@
   els.loginForm.addEventListener('submit', handleLogin);
   els.logout.addEventListener('click', handleLogout);
   els.download.addEventListener('click', downloadStatement);
+
+  // The app defaults to the last three months, so the website does too. Done in
+  // script because the default depends on today's date.
+  if (els.statementFrom && els.statementTo) {
+    var today = new Date();
+    var threeMonthsAgo = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+    // Formatted from local parts: toISOString() converts to UTC, which puts a
+    // Lagos member a day behind for the first hour of every morning.
+    var iso = function (d) {
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    };
+    els.statementFrom.value = iso(threeMonthsAgo);
+    els.statementTo.value = iso(today);
+  }
 
   if (els.pwToggle) {
     els.pwToggle.addEventListener('click', function () {

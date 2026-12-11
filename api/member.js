@@ -51,6 +51,15 @@ const OPERATIONS = {
   eligibility: { method: 'GET', path: '/api/v1/loans/eligibility', auth: true },
   transactions: { method: 'GET', path: '/api/v1/wallet/transactions', auth: true },
   statement: { method: 'GET', path: '/api/v1/wallet/statement', auth: true },
+  // Returns a PDF rather than JSON. `binary` tells the handler to pass the
+  // body through untouched instead of trying to parse it, which would turn
+  // every successful download into a 502.
+  statementPdf: {
+    method: 'GET',
+    path: '/api/v1/wallet/statement.pdf',
+    auth: true,
+    binary: 'application/pdf',
+  },
 };
 
 const MAX_BODY_BYTES = 4096;
@@ -88,6 +97,7 @@ async function readBody(req) {
 const ALLOWED_QUERY = {
   transactions: ['limit', 'offset', 'type', 'from', 'to'],
   statement: ['from', 'to'],
+  statementPdf: ['from', 'to', 'type'],
   loans: ['status'],
 };
 
@@ -144,6 +154,36 @@ export default async function handler(req, res) {
       body: op.method === 'GET' || !body || Object.keys(body).length === 0 ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+
+    // Binary operations (the statement PDF) are streamed through as-is. They
+    // still go through the same auth check above, and the content type is
+    // pinned here rather than copied from upstream, so a compromised or
+    // misconfigured backend cannot use this route to serve HTML or script.
+    if (op.binary) {
+      if (!upstream.ok) {
+        const text = await upstream.text();
+        let payload;
+        try {
+          payload = text ? JSON.parse(text) : {};
+        } catch (_) {
+          payload = {};
+        }
+        return send(res, upstream.status, {
+          success: false,
+          error: payload.error || 'Could not build your statement',
+        });
+      }
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      res.statusCode = 200;
+      res.setHeader('Content-Type', op.binary);
+      res.setHeader('Content-Disposition', 'attachment; filename="CoopVest_Statement.pdf"');
+      // Member data: never cached by a shared proxy.
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.setHeader('Content-Length', String(buffer.length));
+      res.end(buffer);
+      return undefined;
+    }
 
     const text = await upstream.text();
     let payload;
