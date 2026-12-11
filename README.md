@@ -98,10 +98,16 @@ return a release URL: the release page is a 404 for visitors.
 
 ### Required environment variable
 
-`APK_GITHUB_TOKEN` must be set in the Vercel project, with read access to the
-private app repository. Without it the API answers 404, the handlers fall back,
-and `/download/` shows its "download is not available" notice instead of a button
-that leads nowhere. `APK_REPO` overrides the repository if the release moves.
+`APK_GITHUB_TOKEN` must be set, with read access to the private app repository.
+Without it the API answers 404, the handlers fall back, and `/download/` shows
+its "download is not available" notice instead of a button that leads nowhere.
+`APK_REPO` overrides the repository if the release moves.
+
+Add it once as a repository secret (Settings -> Secrets and variables -> Actions).
+The deploy workflow pushes it into the Vercel project before building, so the
+runtime has it too, and rotating the GitHub token means updating one secret
+rather than two places. If that sync fails the deploy still succeeds and logs a
+warning; set the variable manually under Settings -> Environment Variables.
 
 ### Keeping the page's fallback values current
 

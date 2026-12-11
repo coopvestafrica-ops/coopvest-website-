@@ -98,6 +98,40 @@ jobs:
             --environment=${{ github.event_name == 'pull_request' && 'preview' || 'production' }} \
             --token=${{ secrets.VERCEL_TOKEN }}
 
+      - name: Sync APK_GITHUB_TOKEN into the Vercel project
+        # The download handlers read this at runtime, so it has to exist in the
+        # Vercel project as well as here. Pushing it from CI means there is no
+        # separate manual step to forget, and rotating the GitHub token is a
+        # single change to this repository's secrets rather than two.
+        #
+        # upsert=true makes this idempotent: re-running the workflow updates the
+        # existing variable instead of failing on a duplicate.
+        #
+        # Non-fatal. A missing variable degrades the download to its "not
+        # available" notice, which is worth a warning but not a blocked deploy -
+        # the rest of the site is unaffected.
+        continue-on-error: true
+        env:
+          APK_GITHUB_TOKEN: ${{ secrets.APK_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$APK_GITHUB_TOKEN" ]; then
+            echo "::warning::APK_GITHUB_TOKEN is not set for this repository; the download will show its unavailable notice."
+            exit 0
+          fi
+          status=$(curl -sS -o /tmp/env.json -w '%{http_code}' -X POST \
+            "https://api.vercel.com/v10/projects/${VERCEL_PROJECT_ID}/env?upsert=true&teamId=${VERCEL_ORG_ID}" \
+            -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg v "$APK_GITHUB_TOKEN" \
+                  '{key:"APK_GITHUB_TOKEN", value:$v, type:"encrypted", target:["production","preview"]}')")
+          if [ "$status" = "200" ] || [ "$status" = "201" ]; then
+            echo "APK_GITHUB_TOKEN synced to the Vercel project."
+          else
+            # Never echo the response body verbatim: on some errors it quotes the
+            # submitted value back.
+            echo "::warning::Could not sync APK_GITHUB_TOKEN to Vercel (HTTP $status). Set it manually under Settings -> Environment Variables."
+          fi
+
       - name: Refresh download fallback from the live release
         # The download page's no-JS fallback (version/size/SHA-256) has to match
         # the release the button points at, or a visitor is told to verify the

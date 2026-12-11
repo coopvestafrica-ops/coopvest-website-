@@ -61,7 +61,9 @@ through the function, since a serverless response body is capped far below that
 size.
 
 `APK_GITHUB_TOKEN` is therefore required, with read access to the app repo. The
-workflow's own `GITHUB_TOKEN` is scoped to this repository and cannot see it.
+workflow's own `GITHUB_TOKEN` is scoped to this repository and cannot see it. Add
+it once as a repository secret; the deploy workflow pushes it into the Vercel
+project before building, so the functions have it at runtime too.
 Without the secret the API answers 404 and the page shows its "download is not
 available" notice — the failure is visible rather than a button that 404s.
 
