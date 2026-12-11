@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 PAGES = ["/", "/about/", "/how-it-works/", "/products/", "/loans/", "/loan-products/",
          "/employers/", "/faqs/", "/download/", "/contact/", "/charges/", "/privacy/",
-         "/terms/", "/cookies/", "/disclosures/"]
+         "/terms/", "/cookies/", "/disclosures/", "/portal/"]
 
 LINK_RE = re.compile(r'(?:href|src)="([^"]+)"')
 

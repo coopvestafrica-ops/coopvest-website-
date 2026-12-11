@@ -99,7 +99,7 @@ SHELL_HEAD = """<!DOCTYPE html>
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--ghost" href="/download/">Get the App</a>
+        <a class="btn btn--ghost" href="/portal/">Member Login</a>
         <a class="btn btn--primary" href="/contact/">Get Started</a>
       </div>
     </div>
@@ -133,6 +133,7 @@ SHELL_FOOT = """  </main>
           <h2>Get involved</h2>
           <ul class="footer__links">
             <li><a href="/employers/">For Employers</a></li>
+            <li><a href="/portal/">Member Login</a></li>
             <li><a href="/download/">Download the App</a></li>
             <li><a href="/faqs/">FAQs</a></li>
             <li><a href="/contact/">Contact</a></li>
@@ -152,6 +153,7 @@ SHELL_FOOT = """  </main>
       <div class="footer__bottom">
         <p>&copy; <span data-year>2026</span> Coopvest Africa. All rights reserved.</p>
         <ul>
+          <li><a href="/portal/">Member Login</a></li>
           <li><a href="/download/">Get the App</a></li>
           <li><a href="/contact/">Contact</a></li>
         </ul>
@@ -164,7 +166,7 @@ SHELL_FOOT = """  </main>
   </button>
 
   <div class="mobile-cta" role="group" aria-label="Quick actions">
-    <a class="btn btn--ghost" href="/download/">Get the App</a>
+    <a class="btn btn--ghost" href="/portal/">Member Login</a>
     <a class="btn btn--primary" href="/contact/">Get Started</a>
   </div>
 
