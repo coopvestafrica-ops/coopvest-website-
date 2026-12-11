@@ -92,12 +92,6 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
-      - name: Pull Vercel environment
-        run: |
-          vercel pull --yes \
-            --environment=${{ github.event_name == 'pull_request' && 'preview' || 'production' }} \
-            --token=${{ secrets.VERCEL_TOKEN }}
-
       - name: Sync APK_GITHUB_TOKEN into the Vercel project
         # The download handlers read this at runtime, so it has to exist in the
         # Vercel project as well as here. Pushing it from CI means there is no
@@ -106,6 +100,10 @@ jobs:
         #
         # upsert=true makes this idempotent: re-running the workflow updates the
         # existing variable instead of failing on a duplicate.
+        #
+        # This must run BEFORE `vercel pull`: the pull writes .vercel/.env and
+        # `vercel build` bakes that file into the functions, so a variable added
+        # afterwards would not reach this deployment - only the next one.
         #
         # Non-fatal. A missing variable degrades the download to its "not
         # available" notice, which is worth a warning but not a blocked deploy -
@@ -131,6 +129,12 @@ jobs:
             # submitted value back.
             echo "::warning::Could not sync APK_GITHUB_TOKEN to Vercel (HTTP $status). Set it manually under Settings -> Environment Variables."
           fi
+
+      - name: Pull Vercel environment
+        run: |
+          vercel pull --yes \
+            --environment=${{ github.event_name == 'pull_request' && 'preview' || 'production' }} \
+            --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Refresh download fallback from the live release
         # The download page's no-JS fallback (version/size/SHA-256) has to match
