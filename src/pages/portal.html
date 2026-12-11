@@ -1,0 +1,144 @@
+<!--
+title: Member Login | Coopvest Africa
+description: Sign in to your Coopvest Africa member account to see your savings, contributions, loan status and statement.
+robots: noindex, nofollow
+-->
+<section class="page-hero">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li>Member Login</li></ol></nav>
+        <h1>Member Login</h1>
+        <p>Your savings, contributions, loan status and statement, in one place.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+
+        <div class="portal-loading" data-portal-loading role="status" aria-live="polite">
+          <span class="portal-spinner" aria-hidden="true"></span>
+          <p>Checking your session&hellip;</p>
+        </div>
+
+        <div class="portal-auth" data-portal-auth hidden>
+          <div class="portal-auth__panel">
+            <span class="eyebrow">Welcome back</span>
+            <h2>Sign in to your account</h2>
+            <p class="portal-auth__lead">
+              Use the same email and password you use in the Coopvest mobile app.
+            </p>
+
+            <form class="form" data-portal-login novalidate>
+              <div class="form-status" data-portal-status role="status" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="portal-email">Email address</label>
+                <input id="portal-email" name="email" type="email" required autocomplete="username" inputmode="email" />
+                <span class="error" aria-live="polite"></span>
+              </div>
+
+              <div class="field">
+                <label for="portal-password">Password</label>
+                <div class="portal-pw">
+                  <input id="portal-password" name="password" type="password" required autocomplete="current-password" />
+                  <button class="portal-pw__toggle" type="button" data-portal-pw-toggle aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
+                <span class="error" aria-live="polite"></span>
+              </div>
+
+              <button class="btn btn--primary btn--block" type="submit" data-portal-submit>Sign in</button>
+            </form>
+
+            <p class="portal-auth__alt">
+              Not a member yet? <a href="/contact/">Get started</a>.
+              Prefer the app? <a href="/download/">Download it here</a>.
+            </p>
+          </div>
+
+          <aside class="portal-auth__aside">
+            <h3>What you can see here</h3>
+            <ul class="portal-list">
+              <li>Your wallet balance and total savings</li>
+              <li>Contributions for the current month, and any outstanding</li>
+              <li>Active loans, what is left to repay and the next due date</li>
+              <li>Full transaction history, with a statement you can download</li>
+            </ul>
+            <p class="portal-note">
+              Signing in here does not sign you out of the mobile app. Your phone
+              stays logged in.
+            </p>
+          </aside>
+        </div>
+
+        <div class="portal-app" data-portal-app hidden>
+          <header class="portal-bar">
+            <div>
+              <p class="portal-bar__eyebrow">Signed in as</p>
+              <p class="portal-bar__name" data-portal-name>&nbsp;</p>
+            </div>
+            <div class="portal-bar__actions">
+              <a class="btn btn--ghost" href="/download/">Get the app</a>
+              <button class="btn btn--ghost" type="button" data-portal-logout>Sign out</button>
+            </div>
+          </header>
+
+          <div class="form-status" data-portal-app-status role="status" aria-live="polite"></div>
+
+          <div class="portal-cards">
+            <div class="portal-card">
+              <p class="portal-card__label">Wallet balance</p>
+              <p class="portal-card__value" data-portal-wallet>&mdash;</p>
+            </div>
+            <div class="portal-card">
+              <p class="portal-card__label">Total savings</p>
+              <p class="portal-card__value" data-portal-savings>&mdash;</p>
+            </div>
+            <div class="portal-card">
+              <p class="portal-card__label">This month&rsquo;s contribution</p>
+              <p class="portal-card__value" data-portal-month>&mdash;</p>
+            </div>
+            <div class="portal-card">
+              <p class="portal-card__label">Outstanding loan</p>
+              <p class="portal-card__value" data-portal-outstanding>&mdash;</p>
+            </div>
+          </div>
+
+          <div class="portal-grid">
+            <section class="portal-panel">
+              <h2>Loans</h2>
+              <div data-portal-loans><p class="portal-empty">Loading&hellip;</p></div>
+            </section>
+
+            <section class="portal-panel">
+              <h2>Contributions</h2>
+              <div data-portal-contributions><p class="portal-empty">Loading&hellip;</p></div>
+            </section>
+          </div>
+
+          <section class="portal-panel">
+            <div class="portal-panel__head">
+              <h2>Transactions</h2>
+              <button class="btn btn--ghost" type="button" data-portal-download>Download statement (CSV)</button>
+            </div>
+            <div class="portal-table-wrap">
+              <table class="portal-table" data-portal-transactions>
+                <caption class="visually-hidden">Your recent transactions</caption>
+                <thead>
+                  <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col" class="portal-table__num">Amount</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="4" class="portal-empty">Loading&hellip;</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="portal-footnote">
+            Figures shown here come from your member record. If something looks
+            wrong, <a href="/contact/">contact us</a> rather than acting on it.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <script src="/assets/js/portal.js" defer></script>

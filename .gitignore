@@ -23,3 +23,6 @@ node_modules/
 
 # Temp file written by the release-info test
 .release_info_under_test.mjs
+
+# Temp file written by the member proxy test
+.member_under_test.mjs
