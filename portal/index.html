@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/site.css?v=06e9f5e234" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=23d8e5deb4" />
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://coopvest.africa/#organization", "name": "Coopvest Africa", "url": "https://coopvest.africa/", "logo": "https://coopvest.africa/assets/img/icon-512.png?v=6ef8d01023", "description": "A digital cooperative platform helping salaried workers and direct savers save consistently and access affordable financing.", "email": "coopvestafrica@gmail.com", "areaServed": {"@type": "Country", "name": "Nigeria"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://coopvest.africa/"}, {"@type": "ListItem", "position": 2, "name": "Member Login", "item": "https://coopvest.africa/portal/"}]}]}
   </script>
@@ -113,18 +113,27 @@
 
             <p class="portal-auth__alt">
               Not a member yet? <a href="/contact/">Get started</a>.
-              Prefer the app? <a href="/download/">Download it here</a>.
             </p>
           </div>
 
           <aside class="portal-auth__aside">
-            <h3>What you can see here</h3>
+            <p class="portal-auth__aside-eyebrow">Coopvest mobile app</p>
+            <h3>Do almost everything in the app</h3>
+            <p class="portal-auth__aside-lead">
+              This page is for checking your account and downloading a statement.
+              Saving, borrowing and repaying all happen in the app.
+            </p>
+
             <ul class="portal-list">
-              <li>Your wallet balance and total savings</li>
-              <li>Contributions for the current month, and any outstanding</li>
-              <li>Active loans, what is left to repay and the next due date</li>
-              <li>Full transaction history, with a statement you can download</li>
+              <li>Save and top up your wallet</li>
+              <li>Apply for a loan and track approval</li>
+              <li>Repay a loan and see what is left</li>
+              <li>Update your details and next of kin</li>
+              <li>Get notified the moment money moves</li>
             </ul>
+
+            <a class="btn btn--primary btn--block portal-auth__aside-cta" href="/download/">Get the app</a>
+
             <p class="portal-note">
               Signing in here does not sign you out of the mobile app. Your phone
               stays logged in.
@@ -180,7 +189,6 @@
           <section class="portal-panel">
             <div class="portal-panel__head">
               <h2>Transactions</h2>
-              <button class="btn btn--ghost" type="button" data-portal-download>Download statement (CSV)</button>
             </div>
             <div class="portal-table-wrap">
               <table class="portal-table" data-portal-transactions>
@@ -195,16 +203,46 @@
             </div>
           </section>
 
+          <section class="portal-panel portal-statement">
+            <div class="portal-panel__head">
+              <h2>Download a statement</h2>
+            </div>
+            <p class="portal-panel__lead">
+              The same PDF statement you get in the mobile app &mdash; with your balance,
+              account position and every transaction in the period.
+            </p>
+            <div class="portal-statement__form">
+              <div class="portal-field">
+                <label for="portal-statement-from">From</label>
+                <input type="date" id="portal-statement-from" data-portal-statement-from>
+              </div>
+              <div class="portal-field">
+                <label for="portal-statement-to">To</label>
+                <input type="date" id="portal-statement-to" data-portal-statement-to>
+              </div>
+              <div class="portal-field">
+                <label for="portal-statement-type">Include</label>
+                <select id="portal-statement-type" data-portal-statement-type>
+                  <option value="all">Everything</option>
+                  <option value="contributions">Contributions only</option>
+                  <option value="loans">Loans only</option>
+                </select>
+              </div>
+              <button class="btn btn--primary portal-statement__submit" type="button" data-portal-download>Download statement (PDF)</button>
+            </div>
+          </section>
+
           <p class="portal-footnote">
             Figures shown here come from your member record. If something looks
             wrong, <a href="/contact/">contact us</a> rather than acting on it.
+            To save, borrow or repay, <a href="/download/">use the mobile app</a>.
           </p>
         </div>
 
       </div>
     </section>
 
-    <script src="/assets/js/portal.js?v=ae14580f6c" defer></script>
+    <script src="/assets/js/portal.js?v=aaffd9c4ee" defer></script>
 
   </main>
 
