@@ -105,9 +105,14 @@ jobs:
         # rebuild so the committed HTML carries the new values. Non-fatal: if
         # GitHub is unreachable the page keeps its last-known values, which is
         # also what /api/release-info does at runtime.
+        #
+        # APK_GITHUB_TOKEN is required, not optional: the release lives in a
+        # private repository, and the workflow's own GITHUB_TOKEN is scoped to
+        # this repository, so it cannot see it. Without the secret this step
+        # fails and the page silently keeps a stale digest.
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_GITHUB_TOKEN: ${{ secrets.APK_GITHUB_TOKEN }}
         run: |
           python3 tools/sync_release_fallback.py
           python3 build.py

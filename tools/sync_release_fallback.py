@@ -22,7 +22,11 @@ page always carries the real release's values. `--check` exists for anyone who
 wants to gate on it.
 
 Environment:
-    GITHUB_TOKEN   optional; raises the GitHub API rate limit (60 -> 5000/hr)
+    APK_REPO         owner/repo holding the release
+    APK_GITHUB_TOKEN token that can read that repo's releases. The release lives
+                     in a private repository, so without a token the API answers
+                     404 and this script cannot refresh anything.
+    GITHUB_TOKEN     accepted as a fallback name for the same token
 """
 from __future__ import annotations
 
@@ -36,7 +40,8 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "src" / "pages" / "download.html"
-REPO = os.environ.get("APK_REPO", "teejayfpi/Coopvest-Africa")
+REPO = os.environ.get("APK_REPO", "coopvestafrica-ops/Latest-Coopvest")
+TOKEN = os.environ.get("APK_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 
 
 def parse_release_notes(body: str) -> dict:
@@ -52,8 +57,8 @@ def parse_release_notes(body: str) -> dict:
 
 def fetch_release_info() -> dict:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "coopvest-website"}
-    if os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
     req = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/releases?per_page=10", headers=headers
     )

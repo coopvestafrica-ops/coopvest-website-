@@ -11,11 +11,15 @@
  * API is unreachable the page keeps its last-known values rather than blanking.
  *
  * Environment variables:
- *   APK_REPO   owner/repo holding the release (default teejayfpi/Coopvest-Africa)
- *   GITHUB_TOKEN  optional; raises the GitHub API rate limit from 60 to 5000/hr
+ *   APK_REPO         owner/repo holding the release (default
+ *                    coopvestafrica-ops/Latest-Coopvest)
+ *   APK_GITHUB_TOKEN token able to read that repo's releases. Required while the
+ *                    repo is private: without it the API answers 404 and this
+ *                    handler returns 502, leaving the page on its fallback.
+ *   GITHUB_TOKEN     accepted as a fallback name for the same token
  */
-const REPO = process.env.APK_REPO || "teejayfpi/Coopvest-Africa";
-const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
+const REPO = process.env.APK_REPO || "coopvestafrica-ops/Latest-Coopvest";
+const TOKEN = process.env.APK_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
 
 // Same reasoning as api/download.js: GitHub rate limits per IP and serverless
 // egress is shared, so the resolved metadata is cached briefly.
@@ -42,8 +46,8 @@ async function resolveReleaseInfo() {
     Accept: "application/vnd.github+json",
     "User-Agent": "coopvest-website",
   };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  if (TOKEN) {
+    headers.Authorization = `Bearer ${TOKEN}`;
   }
 
   const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {
@@ -63,8 +67,9 @@ async function resolveReleaseInfo() {
       ...parseReleaseNotes(release.body),
       bytes: apk.size,
       publishedAt: release.published_at,
-      releaseUrl: release.html_url || RELEASES_PAGE,
-      apkUrl: apk.browser_download_url,
+      // Deliberately no releaseUrl: the release lives in a private repository,
+      // so its web page is a 404 for every visitor. The download page shows the
+      // version and digest inline instead of linking anywhere.
     };
     cache = { info, at: Date.now() };
     return info;

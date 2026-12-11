@@ -29,12 +29,12 @@ robots: index, follow
               Download for Android (APK)
             </a>
             <a class="btn btn--ghost btn--lg"
-               href="https://github.com/teejayfpi/Coopvest-Africa/releases"
-               rel="noopener">Release notes</a>
+               href="#build-details"
+               rel="noopener">Build details</a>
           </div>
 
-          <ul class="check-list" style="margin-top:var(--sp-6)">
-            <li><strong>Version:</strong> <span data-release-field="version">1.0.0 (build 323)</span>.</li>
+          <ul class="check-list" id="build-details" style="margin-top:var(--sp-6)">
+            <li><strong>Version:</strong> <span data-release-field="version">1.0.0 (build 894)</span>.</li>
             <li><strong>Size:</strong> <span data-release-field="size">about 86 MB</span>.</li>
             <li><strong>Requires:</strong> Android 7.0 (API 24) or newer.</li>
             <li><strong>Works on:</strong> 32-bit and 64-bit devices (universal build).</li>
@@ -44,17 +44,21 @@ robots: index, follow
             <strong>Verify the file before you install it</strong>
             <p style="color:var(--ink-muted);max-width:none">
               Every build is published with a SHA-256 digest. After downloading, compare
-              it against the value below, or against the release notes on GitHub. If they
-              do not match, do not install the file and tell us.
+              it against the value below. If they do not match, do not install the file
+              and tell us.
             </p>
             <p style="margin-top:var(--sp-3)">
               <strong>SHA-256</strong><br />
-              <code data-release-field="sha256" style="overflow-wrap:anywhere">f36f7f8d3d877b97e5b099aeb4267333867994c37d54d10115cd5f4ca10d7b07</code>
+              <code data-release-field="sha256" style="overflow-wrap:anywhere">ab87293736dc874b74db77ad0b1054b12264ed2d45d670c4692b61a3cd6c5354</code>
             </p>
-            <p style="color:var(--ink-muted);margin-top:var(--sp-3);font-size:0.9375rem">
-              <a data-release-field="releaseUrl"
-                 href="https://github.com/teejayfpi/Coopvest-Africa/releases/tag/latest-apk"
-                 rel="noopener">See this build's release notes</a>
+          </div>
+
+          <div class="notice" id="apk-unavailable" hidden style="margin-top:var(--sp-5)">
+            <strong>The download is not available right now</strong>
+            <p style="color:var(--ink-muted);max-width:none">
+              We could not reach the build server to find the current APK. Nothing is
+              wrong with your device. Please try again in a few minutes, or
+              <a href="/contact/">tell us</a> and we will send you the file directly.
             </p>
           </div>
         </div>
@@ -154,8 +158,8 @@ robots: index, follow
           <details>
             <summary>Is it safe to install an APK?</summary>
             <div class="faq__body">
-              <p>The file is built automatically from our own source code by our build system and published to our official release page. Download it only from this page or that release page.</p>
-              <p>If you would like to verify the file, the release notes list a SHA-256 checksum for each build.</p>
+              <p>The file is built automatically from our own source code by our build system and served from this page. Download it only from this page.</p>
+              <p>If you would like to verify the file, the SHA-256 checksum for the current build is shown next to the download button. A build whose checksum does not match is not ours.</p>
             </div>
           </details>
           <details>
