@@ -61,7 +61,7 @@ stubGitHub([
     draft: false,
     tag_name: "latest-apk",
     body: RELEASE_BODY,
-    html_url: "https://github.com/coopvestafrica-ops/Latest-Coopvest/releases/tag/latest-apk",
+    html_url: "https://github.com/teejayfpi/Coopvest-Africa/releases/tag/latest-apk",
     published_at: "2026-09-29T18:14:25Z",
     assets: [{ name: "Coopvest-Africa.apk", size: 89790419, browser_download_url: "https://apk" }],
   },

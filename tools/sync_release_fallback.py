@@ -40,7 +40,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "src" / "pages" / "download.html"
-REPO = os.environ.get("APK_REPO", "coopvestafrica-ops/Latest-Coopvest")
+REPO = os.environ.get("APK_REPO", "teejayfpi/Coopvest-Africa")
 TOKEN = os.environ.get("APK_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 
 

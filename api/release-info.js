@@ -12,13 +12,13 @@
  *
  * Environment variables:
  *   APK_REPO         owner/repo holding the release (default
- *                    coopvestafrica-ops/Latest-Coopvest)
+ *                    teejayfpi/Coopvest-Africa)
  *   APK_GITHUB_TOKEN token able to read that repo's releases. Required while the
  *                    repo is private: without it the API answers 404 and this
  *                    handler returns 502, leaving the page on its fallback.
  *   GITHUB_TOKEN     accepted as a fallback name for the same token
  */
-const REPO = process.env.APK_REPO || "coopvestafrica-ops/Latest-Coopvest";
+const REPO = process.env.APK_REPO || "teejayfpi/Coopvest-Africa";
 const TOKEN = process.env.APK_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
 
 // Same reasoning as api/download.js: GitHub rate limits per IP and serverless

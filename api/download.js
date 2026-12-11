@@ -22,13 +22,13 @@
  *
  * Environment variables:
  *   APK_REPO         owner/repo holding the release (default
- *                    coopvestafrica-ops/Latest-Coopvest, the repo the APK
+ *                    teejayfpi/Coopvest-Africa, the repo the APK
  *                    workflow builds from on main)
  *   APK_GITHUB_TOKEN token able to read that repo's releases. Required while the
  *                    repo is private: without it the API answers 404.
  *   GITHUB_TOKEN     accepted as a fallback name for the same token
  */
-const REPO = process.env.APK_REPO || "coopvestafrica-ops/Latest-Coopvest";
+const REPO = process.env.APK_REPO || "teejayfpi/Coopvest-Africa";
 const TOKEN = process.env.APK_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
 const FALLBACK_PATH = "/download/?apk=unavailable";
 

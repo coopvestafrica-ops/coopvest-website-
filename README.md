@@ -74,7 +74,7 @@ not compounding. Every loan requires **3 guarantors**.
 `/download/` links to `/api/download`, which resolves the newest `.apk` asset at
 request time and redirects the visitor to it.
 
-The release lives in a **private** repository (`coopvestafrica-ops/Latest-Coopvest`),
+The release lives in a **private** repository (`teejayfpi/Coopvest-Africa`),
 which changes how the download has to work:
 
 - A visitor's browser cannot use the release URL directly. `.../releases/download/...`
@@ -197,7 +197,7 @@ Variables).
 | `CONTACT_REPLY_TO` | no | Overrides Reply-To (default is the enquirer's own address). |
 | `ALLOWED_ORIGINS` | no | Extra origins permitted to post, comma-separated. |
 | `APK_GITHUB_TOKEN` | **yes** | Token with read access to the private APK repository. Powers `/api/download`, `/api/release-info` and the deploy-time fallback refresh. |
-| `APK_REPO` | no | Overrides the APK repository. Defaults to `coopvestafrica-ops/Latest-Coopvest`. |
+| `APK_REPO` | no | Overrides the APK repository. Defaults to `teejayfpi/Coopvest-Africa`. |
 
 A Resend key must have a verified sending domain; a Gmail app password is
 required if SMTP is used (a normal account password will be rejected). If the
