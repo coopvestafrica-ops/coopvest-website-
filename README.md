@@ -71,27 +71,56 @@ not compounding. Every loan requires **3 guarantors**.
 
 ## App download
 
-`/download/` links to `/api/download`, which redirects to the newest `.apk`
-asset on the `latest-apk` release of the app repository:
+`/download/` links to `/api/download`, which resolves the newest `.apk` asset at
+request time and redirects the visitor to it.
 
-```
-https://github.com/teejayfpi/Coopvest-Africa/releases/latest/download/app-release.apk
-```
+The release lives in a **private** repository (`teejayfpi/Coopvest-Africa`),
+which changes how the download has to work:
 
-That release is maintained automatically by the `Build Flutter APK` workflow in
-the app repository: on every successful release build from `main` it deletes and
-recreates the `latest-apk` release and re-uploads the universal APK as
-`app-release.apk`. The workflow uploads through `gh release upload
-"$APK#Coopvest-Africa.apk"`, which only renames the file's display label, so the
-asset name that matters is `app-release.apk` — link to that, not to
-`Coopvest-Africa.apk`, which 404s. Workflow artifacts are not used, because they
-require a GitHub login.
+- A visitor's browser cannot use the release URL directly. `.../releases/download/...`
+  on a private repository answers **404** to a signed-out request — it does not
+  redirect to the file. That was the bug: the button pointed at a URL that was
+  correct only for someone already logged in to GitHub.
+- `api/download.js` therefore asks the GitHub API for the asset id (with a token),
+  then asks the asset endpoint for its signed URL. GitHub answers that with a 302
+  to `release-assets.githubusercontent.com`, and **that** URL is readable without
+  credentials. The token never reaches the browser, and the ~90 MB file is
+  fetched by the browser straight from GitHub rather than proxied through a
+  serverless function (Vercel caps response bodies far below that size).
+
+The asset name is not stable — the workflow uploads it as `Coopvest-Africa.apk`,
+but a release created from a tag push carries the raw `app-release.apk` — so the
+handler looks for any asset ending in `.apk` instead of hard-coding a name.
+
+`api/release-info.js` reads the same release and returns the version, size and
+SHA-256, which the page shows next to the button. It deliberately does **not**
+return a release URL: the release page is a 404 for visitors.
+
+### Required environment variable
+
+`APK_GITHUB_TOKEN` must be set, with read access to the private app repository.
+Without it the API answers 404, the handlers fall back, and `/download/` shows
+its "download is not available" notice instead of a button that leads nowhere.
+`APK_REPO` overrides the repository if the release moves.
+
+Add it once as a repository secret (Settings -> Secrets and variables -> Actions).
+The deploy workflow pushes it into the Vercel project before building, so the
+runtime has it too, and rotating the GitHub token means updating one secret
+rather than two places. If that sync fails the deploy still succeeds and logs a
+warning; set the variable manually under Settings -> Environment Variables.
+
+### Keeping the page's fallback values current
+
+`src/pages/download.html` ships static version/size/SHA-256 values so the page is
+correct without JavaScript. `tools/sync_release_fallback.py` refreshes them from
+the live release and runs in the deploy workflow before `vercel build`, so the
+deployed page never quotes a digest that does not match the file. That step needs
+`APK_GITHUB_TOKEN` too; it is `continue-on-error`, so if the token is missing the
+deploy still succeeds but the page keeps its last-known values — watch for the
+download notice appearing on a deploy that should have worked.
 
 `api/download.js` resolves the asset at request time, so the button keeps working
-whichever name a release used; the literal URL above is only a fallback.
-
-Update the version number and size shown on `/download/` (`src/pages/download.html`)
-when a new build is published.
+whichever name a release used.
 
 ## Editing content
 
@@ -167,6 +196,8 @@ Variables).
 | `CONTACT_FROM` | no | Sender, e.g. `Coopvest Website <noreply@coopvest.africa>`. |
 | `CONTACT_REPLY_TO` | no | Overrides Reply-To (default is the enquirer's own address). |
 | `ALLOWED_ORIGINS` | no | Extra origins permitted to post, comma-separated. |
+| `APK_GITHUB_TOKEN` | **yes** | Token with read access to the private APK repository. Powers `/api/download`, `/api/release-info` and the deploy-time fallback refresh. |
+| `APK_REPO` | no | Overrides the APK repository. Defaults to `teejayfpi/Coopvest-Africa`. |
 
 A Resend key must have a verified sending domain; a Gmail app password is
 required if SMTP is used (a normal account password will be rejected). If the

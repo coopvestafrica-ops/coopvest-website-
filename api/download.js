@@ -11,31 +11,48 @@
  * whichever name the workflow produces, and the release can be republished
  * without touching the site.
  *
+ * The release lives in a private repository, so the browser cannot fetch the
+ * asset URL directly: an anonymous GET of a private release asset is a 404, not
+ * a redirect. Resolving here and handing the visitor the signed URL does work,
+ * because GitHub's asset endpoint answers an authenticated caller with a 302 to
+ * a time-limited URL on release-assets.githubusercontent.com, and that URL is
+ * readable without credentials. The token therefore stays on the server, the
+ * browser fetches the ~90 MB file straight from GitHub, and nothing large is
+ * proxied through this function.
+ *
  * Environment variables:
- *   APK_REPO   owner/repo holding the release (default teejayfpi/Coopvest-Africa)
- *   GITHUB_TOKEN  optional; raises the GitHub API rate limit from 60 to 5000/hr
+ *   APK_REPO         owner/repo holding the release (default
+ *                    teejayfpi/Coopvest-Africa, the repo the APK
+ *                    workflow builds from on main)
+ *   APK_GITHUB_TOKEN token able to read that repo's releases. Required while the
+ *                    repo is private: without it the API answers 404.
+ *   GITHUB_TOKEN     accepted as a fallback name for the same token
  */
 const REPO = process.env.APK_REPO || "teejayfpi/Coopvest-Africa";
-const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
+const TOKEN = process.env.APK_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
+const FALLBACK_PATH = "/download/?apk=unavailable";
 
-// GitHub's API is rate limited per IP and serverless egress is shared, so the
-// resolved URL is cached briefly. The URL is stable across builds anyway.
+// GitHub rate limits per IP and serverless egress is shared. Only the asset id
+// is cached: the signed URL it resolves to expires within minutes, so caching
+// that would hand later visitors a dead link.
 const CACHE_MS = 5 * 60 * 1000;
-let cache = { url: null, at: 0 };
+let cache = { asset: null, at: 0 };
 
-async function resolveApkUrl() {
-  if (cache.url && Date.now() - cache.at < CACHE_MS) return cache.url;
-
+function apiHeaders(extra = {}) {
   const headers = {
     Accept: "application/vnd.github+json",
     "User-Agent": "coopvest-website",
+    ...extra,
   };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
+  if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
+  return headers;
+}
+
+async function resolveApkAsset() {
+  if (cache.asset && Date.now() - cache.at < CACHE_MS) return cache.asset;
 
   const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {
-    headers,
+    headers: apiHeaders(),
   });
   if (!response.ok) {
     throw new Error(`GitHub API ${response.status}`);
@@ -46,11 +63,27 @@ async function resolveApkUrl() {
     if (release.draft) continue;
     const apk = (release.assets || []).find((a) => a.name.toLowerCase().endsWith(".apk"));
     if (apk) {
-      cache = { url: apk.browser_download_url, at: Date.now() };
-      return apk.browser_download_url;
+      cache = { asset: apk, at: Date.now() };
+      return apk;
     }
   }
   throw new Error("no APK asset found in any release");
+}
+
+/** Ask GitHub for the signed, time-limited URL behind an asset. */
+async function signedAssetUrl(assetId) {
+  const response = await fetch(
+    `https://api.github.com/repos/${REPO}/releases/assets/${assetId}`,
+    {
+      headers: apiHeaders({ Accept: "application/octet-stream" }),
+      redirect: "manual",
+    }
+  );
+  const location = response.headers.get("location");
+  if (!location) {
+    throw new Error(`asset ${assetId} did not redirect (${response.status})`);
+  }
+  return location;
 }
 
 export default async function handler(req, res) {
@@ -60,17 +93,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    const url = await resolveApkUrl();
-    // 302 rather than 307: the asset URL is a signed, time-limited link, so the
-    // browser must re-resolve through this handler rather than cache the target.
+    const asset = await resolveApkAsset();
+    const url = await signedAssetUrl(asset.id);
+    // 302 rather than 307: the target is signed and short-lived, so the browser
+    // must come back through this handler for the next download rather than
+    // cache a URL that will have expired.
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Location", url);
     return res.status(302).end();
   } catch (error) {
     console.error("apk resolve failed:", error.message);
-    // Fall back to the releases page rather than dead-ending the visitor.
+    // Falling back to the releases page stopped working once the release moved
+    // to a private repository: that page 404s for a signed-out visitor, so the
+    // button led to "Not Found". Our own download page is public and explains
+    // what to do, so send them there instead.
     res.setHeader("Cache-Control", "no-store");
-    res.setHeader("Location", RELEASES_PAGE);
+    res.setHeader("Location", FALLBACK_PATH);
     return res.status(302).end();
   }
 }

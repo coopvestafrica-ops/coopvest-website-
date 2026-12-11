@@ -371,6 +371,25 @@
    does not drift as new builds are published. A failure leaves the static
    fallback in place rather than emptying the fields. */
   function initReleaseInfo() {
+    /* When the handler cannot reach GitHub, the page keeps its static fallback
+       values, which describe a build that is no longer current. Rather than let
+       a visitor download a file and check it against a digest that cannot match,
+       say plainly that the download is unavailable. The notice is hidden in the
+       markup so it stays out of the way when everything works. */
+    function showUnavailable() {
+      var notice = document.getElementById("apk-unavailable");
+      if (notice) notice.hidden = false;
+    }
+
+    // /api/download sends a visitor here with ?apk=unavailable when it could not
+    // resolve the asset. Without this the redirect would land on a page that
+    // looks entirely normal, and the visitor would click the same failing button
+    // again. Checked before the guard below so it still works in a browser
+    // without fetch.
+    if (/(^|[?&])apk=unavailable(&|$)/.test(window.location.search)) {
+      showUnavailable();
+    }
+
     var sha = document.querySelector('[data-release-field="sha256"]');
     if (!sha || !window.fetch) return;
 
@@ -393,7 +412,7 @@
         var link = document.querySelector('[data-release-field="releaseUrl"]');
         if (link && info.releaseUrl) link.href = info.releaseUrl;
       })
-      .catch(function () { /* keep the static fallback */ });
+      .catch(showUnavailable);
   }
 
   function ready(fn) {

@@ -72,7 +72,9 @@ check("sha256 parsed", r.body.sha256 === SHA, r.body.sha256);
 check("version parsed", /1\.0\.0/.test(r.body.version || ""), r.body.version);
 check("size parsed", /86/.test(r.body.size || ""), r.body.size);
 check("apk byte count exposed", r.body.bytes === 89790419, r.body.bytes);
-check("release url exposed", /\/releases\/tag\/latest-apk$/.test(r.body.releaseUrl || ""), r.body.releaseUrl);
+// The release lives in a private repository, so linking to its page would hand
+// the visitor a 404. The page shows version and digest inline instead.
+check("no dead link to the private release page", r.body.releaseUrl === undefined, r.body.releaseUrl);
 
 // 2. Tag-push asset name resolves too (same mismatch the download button guards).
 stubGitHub([
