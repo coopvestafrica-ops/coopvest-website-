@@ -46,15 +46,31 @@ build workflow's release step uploads it as `Coopvest-Africa.apk` (it renames on
 upload), but the tag-push step and manually published releases carry the raw
 `app-release.apk`. Linking a literal filename broke the button once already.
 
-`api/download.js` resolves the newest `.apk` asset on the release at request
-time and redirects, so the button works whichever name a given release used.
-It caches the resolved URL in-process for a few minutes to stay well inside the
-GitHub API rate limit, and falls back to the releases page rather than
-dead-ending the visitor if the API is unreachable.
+`api/download.js` resolves the newest `.apk` asset at request time, so the
+button works whichever name a given release used.
 
-Because the asset URL GitHub returns is signed and time-limited, the handler
-sends a 302 with `no-store`, the browser must re-resolve through the handler
-rather than caching the signed target.
+**The app repository is private, and that governs the design.** An anonymous
+`GET` of a private release asset returns **404** — it does not redirect to the
+file. So the handler cannot hand the browser `browser_download_url`; it resolves
+the asset id with a server-side token and asks
+`/releases/assets/<id>` with `Accept: application/octet-stream`. GitHub answers
+that with a 302 to `release-assets.githubusercontent.com`, and *that* URL is
+readable without credentials. The token never reaches the browser, and the ~90 MB
+file goes from GitHub to the visitor directly — do not be tempted to stream it
+through the function, since a serverless response body is capped far below that
+size.
+
+`APK_GITHUB_TOKEN` is therefore required, with read access to the app repo. The
+workflow's own `GITHUB_TOKEN` is scoped to this repository and cannot see it.
+Without the secret the API answers 404 and the page shows its "download is not
+available" notice — the failure is visible rather than a button that 404s.
+
+Only the resolved *asset id* is cached in-process. The signed URL must not be
+cached: it expires within minutes, so a cached copy would hand the next visitor
+a dead link. The handler sends 302 with `no-store` for the same reason.
+
+On failure it redirects to `/download/?apk=unavailable` (our own page) rather
+than to the repository's releases page, which is a 404 for a signed-out visitor.
 
 The download page also shows the current build's SHA-256 digest, so a visitor
 can verify the file rather than trusting the link. Those values change with
@@ -63,6 +79,9 @@ digest is parsed out of the release body) and `site.js` refreshes the fields on
 load. The page ships static fallback values, so it is correct without
 JavaScript and stays correct if the handler is unreachable.
 
+`api/release-info.js` deliberately returns no release URL: the release page is a
+404 for visitors, so linking it would be a dead link.
+
 Those static values do not update themselves, so they drifted: the page shipped
 build 291's digest while the live release was build 323, and a no-JS visitor was
 told to verify a file against a digest that matched nothing. `tools/sync_release_fallback.py`
@@ -70,7 +89,10 @@ now rewrites them from the live release, and the deploy workflow runs it (then
 `build.py`) before `vercel build`, so the deployed page always carries the real
 values. Run it after publishing a new APK; `--check` fails if the fallback is
 stale. It derives the values with the same regexes as `api/release-info.js`, so
-the static and runtime paths cannot disagree.
+the static and runtime paths cannot disagree. It needs `APK_GITHUB_TOKEN` too,
+and that workflow step is `continue-on-error`, so a missing secret leaves a
+stale digest rather than failing the deploy — check the page after a deploy if
+the token was ever rotated.
 
 ## The Schedule of Charges
 
