@@ -171,6 +171,7 @@ SHELL_FOOT = """  </main>
   </div>
 
   <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/campaign.js" defer></script>
 </body>
 </html>
 """
