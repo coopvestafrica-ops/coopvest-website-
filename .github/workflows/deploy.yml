@@ -57,6 +57,11 @@ jobs:
           sleep 2
           python3 tools/check_links.py
 
+      - name: Check the consent gate blocks third-party loading
+        # Asserts the negative that matters: no script, pixel or font from
+        # another origin is attached before the visitor accepts.
+        run: node tools/test_consent.mjs
+
   # Job-level `if` may only read the github/needs/vars/inputs contexts, so the
   # presence of the Vercel token is detected here and consumed via `needs`.
   detect:

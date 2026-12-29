@@ -23,10 +23,12 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=bb07e96106" />
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=473376cc48" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/site.css?v=23d8e5deb4" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=c74f421fa9" />
+  <!-- Loaded synchronously and before any other script: it defines
+       CoopvestConsent and blocks gated tags, so it must be present before
+       anything could try to load a third-party resource. No inline script,
+       because the CSP allows script-src 'self' only. -->
+  <script src="/assets/js/consent.js?v=a3c51d05a0"></script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://coopvest.africa/#organization", "name": "Coopvest Africa", "url": "https://coopvest.africa/", "logo": "https://coopvest.africa/assets/img/icon-512.png?v=6ef8d01023", "description": "A digital cooperative platform helping salaried workers and direct savers save consistently and access affordable financing.", "email": "coopvestafrica@gmail.com", "areaServed": {"@type": "Country", "name": "Nigeria"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://coopvest.africa/"}, {"@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://coopvest.africa/privacy/"}]}]}
   </script>
@@ -206,7 +208,7 @@
     <a class="btn btn--primary" href="/contact/">Get Started</a>
   </div>
 
-  <script src="/assets/js/site.js?v=3762b9fa97" defer></script>
+  <script src="/assets/js/site.js?v=4273e06523" defer></script>
   <script src="/assets/js/campaign.js?v=647a69f615" defer></script>
 </body>
 </html>

@@ -66,10 +66,12 @@ SHELL_HEAD = """<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png" />
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/site.css" />
+  <!-- Loaded synchronously and before any other script: it defines
+       CoopvestConsent and blocks gated tags, so it must be present before
+       anything could try to load a third-party resource. No inline script,
+       because the CSP allows script-src 'self' only. -->
+  <script src="/assets/js/consent.js"></script>
 {jsonld}</head>
 <body>
   <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>

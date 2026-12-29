@@ -415,6 +415,22 @@
       .catch(showUnavailable);
   }
 
+  /* The cookie policy page offers a button to revisit a decision. consent.js
+     owns the banner, so this only forwards the click; it stays here rather than
+     in consent.js because consent.js must not depend on page markup. */
+  function initConsentReopen() {
+    var buttons = document.querySelectorAll("[data-consent-reopen]");
+    if (!buttons.length) return;
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener("click", function (event) {
+        event.preventDefault();
+        if (window.CoopvestConsent && window.CoopvestConsent.reopen) {
+          window.CoopvestConsent.reopen();
+        }
+      });
+    }
+  }
+
   function ready(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn);
@@ -433,5 +449,6 @@
     initGlassSheen();
     initForms();
     initReleaseInfo();
+    initConsentReopen();
   });
 })();

@@ -4,6 +4,31 @@
    page sections. Keep every colour a token so the brand stays consistent.
    ========================================================================== */
 
+/* Inter is self-hosted (SIL Open Font License 1.1) so that loading the page
+   makes no request to Google. The previous <link> to fonts.googleapis.com
+   disclosed every visitor's IP and User-Agent to a third party before they
+   could consent to anything, which is ruled out by the cookie policy. These
+   are the Latin and Latin-Extended variable subsets; other scripts fall back
+   through --font to system faces. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/assets/fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/assets/fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Brand - emerald + gold, taken from the Coopvest mobile app palette so the
      site and the app read as one product. Gold is reserved for accents. */
@@ -1553,4 +1578,115 @@ tbody tr:last-child td { border-bottom: 0; }
   img { max-width: 100% !important; }
   .photo, .photo-frame img { display: none; }
   @page { margin: 1.6cm; }
+}
+
+/* ==========================================================================
+   Consent banner
+   Sits above the page until the visitor decides. Deliberately not a full
+   screen modal: the site is readable without answering, and blocking the page
+   to force a click is itself a dark pattern. It is a bottom sheet rather than
+   a top bar so it does not push the header, and it stays in the flow of the
+   document's focus order.
+   ========================================================================== */
+.consent {
+  position: fixed;
+  inset-inline: var(--sp-3);
+  bottom: var(--sp-3);
+  z-index: 120;
+  max-width: 60rem;
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line, #dbe4df);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-5);
+  animation: consent-rise 0.28s ease-out both;
+}
+
+@keyframes consent-rise {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consent { animation: none; }
+}
+
+.consent__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.consent__copy {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.consent__title {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.consent__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  flex: 0 0 auto;
+}
+
+.consent__prefs {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line, #dbe4df);
+}
+
+.consent__prefs[hidden] { display: none; }
+
+.consent__pref {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  padding: var(--sp-2) 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.consent__pref input {
+  margin-top: 0.25rem;
+  flex: 0 0 auto;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  accent-color: var(--brand-600);
+}
+
+.consent__note {
+  margin: var(--sp-2) 0 var(--sp-4);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Keyboard focus must stay visible: the banner takes focus on load and is the
+   first thing a keyboard user interacts with. */
+.consent :focus-visible {
+  outline: 3px solid var(--brand-700);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 40rem) {
+  .consent__actions { flex: 1 1 100%; }
+  .consent__actions .btn { flex: 1 1 auto; justify-content: center; }
 }
