@@ -23,10 +23,12 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=bb07e96106" />
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=473376cc48" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/site.css?v=23d8e5deb4" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=c74f421fa9" />
+  <!-- Loaded synchronously and before any other script: it defines
+       CoopvestConsent and blocks gated tags, so it must be present before
+       anything could try to load a third-party resource. No inline script,
+       because the CSP allows script-src 'self' only. -->
+  <script src="/assets/js/consent.js?v=a3c51d05a0"></script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://coopvest.africa/#organization", "name": "Coopvest Africa", "url": "https://coopvest.africa/", "logo": "https://coopvest.africa/assets/img/icon-512.png?v=6ef8d01023", "description": "A digital cooperative platform helping salaried workers and direct savers save consistently and access affordable financing.", "email": "coopvestafrica@gmail.com", "areaServed": {"@type": "Country", "name": "Nigeria"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://coopvest.africa/"}, {"@type": "ListItem", "position": 2, "name": "Cookie Policy", "item": "https://coopvest.africa/cookies/"}]}]}
   </script>
@@ -99,28 +101,34 @@
               </thead>
               <tbody>
                 <tr><th scope="row">Local storage</th><td>Retains layout preferences you set, such as collapsed navigation groups and the dismissed notice banner</td><td>Optional, but the site works without it</td></tr>
-                <tr><th scope="row">Font delivery</th><td>Google Fonts may set a cookie or log a request when the typeface is loaded</td><td>Necessary for the intended appearance</td></tr>
+                <tr><th scope="row">Your cookie choice</th><td>Remembers what you answered on the consent banner, so we do not ask on every page</td><td>Yes, it records your decision</td></tr>
+                <tr><th scope="row">Web fonts</th><td>The Inter typeface is served from this domain. No request is made to Google or any other font provider</td><td>No cookie, and no third party</td></tr>
               </tbody>
             </table>
           </div>
 
-          <h2>3. What we do not use on this website</h2>
+          <h2>3. Nothing loads until you accept</h2>
+          <p>When you arrive, the page loads our own files and nothing else. Analytics, advertising and other third-party scripts stay switched off, and no tracking storage is written, until you choose <em>Accept all</em> on the banner, or open <em>Choose</em> and allow a specific category. Rejecting leaves the site fully working.</p>
+          <p>The site enforces this rather than merely promising it. A policy in our server headers (<code>Content-Security-Policy</code>) permits only files from this domain, and the banner code will not insert a third-party tag until the matching category has been granted and recorded.</p>
+          <p><button type="button" class="btn btn--ghost" data-consent-reopen>Change my cookie choice</button></p>
+
+          <h2>4. What we do not use on this website</h2>
           <ul>
             <li>Advertising or retargeting cookies.</li>
             <li>Third-party analytics trackers that profile you across other websites.</li>
             <li>Session or authentication cookies. Sign-in happens in the member app, not here.</li>
           </ul>
 
-          <h2>4. Managing cookies</h2>
+          <h2>5. Managing cookies</h2>
           <p>You can block or delete cookies and clear local storage through your browser settings. Doing so may affect how parts of this website display, but it will not prevent you from reading it or contacting us.</p>
 
-          <h2>5. The member app is separate</h2>
+          <h2>6. The member app is separate</h2>
           <p>When you sign in to the Coopvest mobile app, app-specific session and security data is stored on your device to keep you signed in and to protect your account. That is governed by our <a href="/privacy/">Privacy Policy</a> rather than this policy.</p>
 
-          <h2>6. Changes</h2>
-          <p>If we introduce additional cookies or storage on this website, for example privacy-respecting analytics, we will update this policy and, where required, ask for your consent first.</p>
+          <h2>7. Changes</h2>
+          <p>If we introduce additional cookies or storage on this website, for example privacy-respecting analytics, we will update this policy and ask for your consent before anything is loaded. Because the banner already gates every third-party script by category, adding one does not change the promise made here.</p>
 
-          <h2>7. Contact</h2>
+          <h2>8. Contact</h2>
           <p>Questions about this policy can be sent to <a href="mailto:coopvestafrica@gmail.com">coopvestafrica@gmail.com</a>.</p>
         </div>
       </div>
@@ -188,7 +196,7 @@
     <a class="btn btn--primary" href="/contact/">Get Started</a>
   </div>
 
-  <script src="/assets/js/site.js?v=3762b9fa97" defer></script>
+  <script src="/assets/js/site.js?v=4273e06523" defer></script>
   <script src="/assets/js/campaign.js?v=647a69f615" defer></script>
 </body>
 </html>
